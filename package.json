@@ -1,0 +1,40 @@
+{
+"name": "demo-webui-functional-atomic",
+"version": "1.0.0",
+"description": "ATG demo project — element-level Playwright suite for SauceDemo (Web UI Functional Atomic)",
+"type": "module",
+"scripts": {
+"test": "playwright test",
+"test:headed": "playwright test --headed",
+"test:ui": "playwright test --ui",
+"test:debug": "playwright test --debug",
+"test:chromium": "playwright test --project=chromium",
+"test:report": "npx playwright show-report",
+"test:trace": "playwright show-trace",
+"test:analyze": "npx tsx utils/test-report-analyzer.ts",
+"codegen": "playwright codegen https://www.saucedemo.com",
+"install:browsers": "playwright install",
+"install:all": "npm install && playwright install"
+},
+"keywords": [
+"automation",
+"testing",
+"playwright",
+"e2e",
+"web-ui"
+],
+"author": "",
+"license": "ISC",
+"engines": {
+"node": ">=24.x"
+  , "npm": ">=9.0.0"
+  },
+"devDependencies": {
+"@faker-js/faker": "^8.4.1",
+"@playwright/test": "^1.59.1",
+"@types/node": "^22.10.2",
+"dotenv": "^17.2.3",
+"typescript": "^5.7.2"
+},
+"dependencies": {}
+}
