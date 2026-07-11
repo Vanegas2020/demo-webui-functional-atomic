@@ -99,8 +99,8 @@ Copy `.env.example` to `.env` and configure the following:
 BASE_URL=https://www.saucedemo.com
 
 # Test Credentials (DO NOT use production credentials!)
-ADMIN_USERNAME=your_username
-ADMIN_PASSWORD=your_password
+TEST_USER_ADMIN_USERNAME=your_username
+TEST_USER_ADMIN_PASSWORD=your_password
 ```
 
 ⚠️ **Important:** Never commit the `.env` file to version control!
@@ -203,8 +203,10 @@ Tests run automatically on:
 
 Add the following secrets in GitHub repository settings:
 
-- `ADMIN_USERNAME`
-- `ADMIN_PASSWORD`
+- `BASE_URL`
+- `LOGIN_URL`
+- `TEST_USER_ADMIN_USERNAME`
+- `TEST_USER_ADMIN_PASSWORD`
 
 ### Viewing Results
 

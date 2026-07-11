@@ -31,8 +31,8 @@ jobs:
       env:
         BASE_URL: ${{ secrets.BASE_URL }}
         LOGIN_URL: ${{ secrets.LOGIN_URL }}
-        ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
-        ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        TEST_USER_ADMIN_USERNAME: ${{ secrets.TEST_USER_ADMIN_USERNAME }}
+        TEST_USER_ADMIN_PASSWORD: ${{ secrets.TEST_USER_ADMIN_PASSWORD }}
       run: npx playwright test
 
     - name: Upload test results
