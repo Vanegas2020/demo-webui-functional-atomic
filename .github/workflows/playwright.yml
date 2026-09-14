@@ -11,6 +11,8 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
     - name: Checkout code
@@ -50,3 +52,96 @@ jobs:
         name: test-results
         path: test-results/
         retention-days: 30
+
+    # Informe legible (HTML + Markdown) generado por el reporter del proyecto.
+    # Va como artifact propio para poder descargarlo sin el resto de artefactos.
+    - name: Upload test report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-report
+        path: reports/
+        if-no-files-found: ignore
+        retention-days: 30
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Publica el informe legible y el de Playwright en GitHub Pages, con una URL
+  # estable que no requiere descargar ni descomprimir ningún artifact.
+  #
+  # Para activarlo: en la configuración del repositorio, habilita GitHub Pages
+  # (Settings → Pages → Source: GitHub Actions) y crea la variable de repositorio
+  # PUBLISH_REPORT = true (Settings → Secrets and variables → Actions → Variables).
+  # Sin esa variable, este job se omite y el workflow se comporta exactamente
+  # igual que sin esta característica.
+  #
+  # Se ejecuta también si los tests fallan (if: always()): el informe de una
+  # corrida fallida es el que hay que enseñar. El resultado del workflow lo
+  # sigue determinando el job `test` — publicar no cambia si la corrida
+  # se reporta como éxito o fallo.
+  deploy-report:
+    needs: test
+    if: always() && vars.PUBLISH_REPORT == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages-report-${{ github.ref }}
+      cancel-in-progress: false
+
+    steps:
+    - name: Download test report
+      uses: actions/download-artifact@v4
+      continue-on-error: true
+      with:
+        name: test-report
+        path: _site
+
+    - name: Download Playwright report
+      uses: actions/download-artifact@v4
+      continue-on-error: true
+      with:
+        name: playwright-report
+        path: _site/playwright-report
+
+    - name: Build index page
+      run: |
+        mkdir -p _site
+        HAS_TEST_REPORT="false"
+        [ -f "_site/test-report.html" ] && HAS_TEST_REPORT="true"
+        HAS_PW_REPORT="false"
+        [ -f "_site/playwright-report/index.html" ] && HAS_PW_REPORT="true"
+
+        RESULT="${{ needs.test.result }}"
+        if [ "$RESULT" = "success" ]; then
+          RESULT_LABEL="✅ passed"
+        else
+          RESULT_LABEL="❌ ${RESULT}"
+        fi
+
+        {
+          echo "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">"
+          echo "<title>Informe de pruebas</title></head><body>"
+          echo "<h1>Informe de pruebas</h1>"
+          echo "<p>Tests: ${RESULT_LABEL}</p>"
+          echo "<ul>"
+          [ "$HAS_TEST_REPORT" = "true" ] && echo "<li><a href=\"test-report.html\">Informe del reporter (HTML)</a></li>"
+          [ "$HAS_PW_REPORT" = "true" ] && echo "<li><a href=\"playwright-report/index.html\">Informe de Playwright</a></li>"
+          echo "</ul>"
+          echo "</body></html>"
+        } > _site/index.html
+
+    - name: Setup Pages
+      uses: actions/configure-pages@v5
+
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: _site
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
